@@ -37,6 +37,12 @@ button.jp-mod-styled.jp-mod-warn:focus-visible {
   outline-color: var(--jp-focus-outline-color);
 }
 
+/* JupyterLab 4.1 to 4.5 show no ring on the menu bar, later ones this one. */
+.lm-MenuBar-item:focus-visible {
+  outline: 2px solid var(--jp-focus-outline-color);
+  outline-offset: -2px;
+}
+
 /* 2. Extension manager. The warning buttons need !important, as JupyterLab's do. */
 .jp-extensionmanager-disclaimer-disable {
   color: var(--jp-reject-color-foreground) !important;
