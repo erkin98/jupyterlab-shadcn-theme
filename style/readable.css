@@ -1,0 +1,416 @@
+/* Places that cannot be read or seen with variables alone. */
+
+/* 1. Buttons. Before JupyterLab 4.7 the text in dialogs is always white. The red
+   button of a notification still needs its rule. */
+button.jp-mod-styled.jp-mod-accept {
+  color: var(--jp-accept-color-foreground);
+}
+
+button.jp-mod-styled.jp-mod-reject {
+  color: var(--jp-reject-color-foreground);
+}
+
+button.jp-mod-styled.jp-mod-warn,
+.jp-toast-button.jp-mod-warn,
+.jp-SettingsHeader-buttonbar > .jp-RestoreButton {
+  color: var(--jp-warn-color-foreground);
+}
+
+/* Before 4.7 their focus ring has the colour of the pressed button. */
+button.jp-mod-styled:is(.jp-mod-accept, .jp-mod-reject):focus-visible {
+  outline-color: var(--jp-focus-outline-color);
+}
+
+button.jp-mod-styled.jp-mod-warn:focus-visible {
+  outline-color: var(--jp-warn-outline-color);
+}
+
+.jp-Dialog button.jp-Dialog-button.jp-mod-styled:focus,
+.jp-toast-button:not(.jp-mod-accept):focus {
+  outline-color: var(--jp-ui-font-color2);
+  outline-offset: 2px;
+}
+
+/* The browser's own focus ring, where JupyterLab has none: black, also in dark.
+   :where() has no weight, so rings from normal rules win. */
+:where(:focus-visible) {
+  outline-color: var(--jp-focus-outline-color);
+}
+
+/* 2. Extension manager. The warning buttons need !important, as JupyterLab's do. */
+.jp-extensionmanager-disclaimer-disable {
+  color: var(--jp-reject-color-foreground) !important;
+}
+
+.jp-extensionmanager-disclaimer-enable {
+  color: var(--jp-ui-inverse-font-color1) !important;
+}
+
+.jp-extensionmanager-pagination li.active > a:hover {
+  background: var(--jp-brand-color1);
+}
+
+/* 3. Selected items with fixed white or grey text. */
+.jp-Completer-item.jp-mod-active,
+.jp-DebuggerCallstack-body li.selected,
+.jp-Licenses-Bundles .lm-TabBar-tab.lm-mod-current,
+.jp-Licenses-Grid.jp-RenderedHTMLCommon tr.jp-mod-selected {
+  background: var(--jp-layout-color3);
+  color: var(--jp-ui-font-color1);
+}
+
+.jp-TreeItem[selected] .jp-RunningSessions-item-label-kernel-id,
+.jp-extensionmanager-entry-should-be-uninstalled
+  .jp-extensionmanager-entry-description,
+.jp-Completer-deprecated.jp-mod-active .jp-Completer-match,
+.jp-Licenses-Grid.jp-RenderedHTMLCommon .jp-mod-selected code {
+  color: var(--jp-ui-font-color1);
+}
+
+.jp-Licenses-Bundles .lm-TabBar-tab.lm-mod-current label {
+  background-color: var(--jp-layout-color0);
+  color: var(--jp-ui-font-color1);
+}
+
+.jp-LogConsoleStatusItem.jp-mod-selected .jp-StatusBar-TextItem {
+  color: var(--jp-ui-inverse-font-color1);
+}
+
+/* The key that is being replaced in the shortcuts, before 4.7. */
+.jp-mod-selected-InputText {
+  background-color: var(--jp-editor-selected-background);
+}
+
+/* 4. Icons on a selected row and in the status bar, fixed white. */
+.jp-DirListing-item.jp-mod-selected .jp-icon-selectable[fill],
+#jp-main-statusbar .jp-mod-selected .jp-icon-selectable[fill] {
+  fill: var(--jp-ui-inverse-font-color1);
+}
+
+/* 5. Drop targets. Icons are lost on JupyterLab's grey, so a ring marks them.
+   The home crumb has no crumb class: JupyterLab styles it from a script. */
+.jp-DirListing-item.jp-mod-dropTarget,
+.jp-BreadCrumbs .jp-mod-dropTarget {
+  background: var(--jp-layout-color2);
+  opacity: 1;
+  outline: 2px solid var(--jp-focus-outline-color);
+  outline-offset: -2px;
+}
+
+/* 6. The failing line of a traceback, fixed yellow. */
+.jp-RenderedText[data-mime-type='application/vnd.jupyter.stderr']
+  pre
+  .ansi-yellow-bg {
+  background-color: color-mix(in srgb, var(--jp-error-color1) 25%, transparent);
+  color: var(--jp-content-font-color0) !important;
+}
+
+/* 7. Links have the colour of the text, so they need a line.
+   :any-link wins over JupyterLab's rules. Lower than 2px, outputs cut it off. */
+.jp-RenderedHTMLCommon a:any-link:not(.jp-InternalAnchorLink),
+.jp-RenderedText pre a[href]:any-link,
+.jp-extensionmanager-entry-name a:any-link,
+.jp-extensionmanager-disclaimer a,
+.widget-html-content a:any-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.jp-RenderedHTMLCommon a:any-link:not(.jp-InternalAnchorLink):hover,
+.jp-RenderedText pre a[href]:any-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* 8. From JupyterLab's own theme file, which is gone while ours is on. The first
+   line is for versions before 4.3, which have no jp-ThemedContainer. */
+tt,
+code,
+kbd,
+samp,
+pre,
+.jp-ThemedContainer tt,
+.jp-ThemedContainer code,
+.jp-ThemedContainer kbd,
+.jp-ThemedContainer samp,
+.jp-ThemedContainer pre {
+  font-family: var(--jp-code-font-family);
+  font-size: var(--jp-code-font-size);
+  line-height: var(--jp-code-line-height);
+}
+
+/* 9. ipywidgets: tag text (undefined name), button shadows, arrow of a list. */
+:root[data-shadcn-theme] {
+  --jp-inverse-ui-font-color0: var(--jp-ui-inverse-font-color0);
+  --jp-inverse-ui-font-color1: var(--jp-ui-inverse-font-color1);
+  --md-shadow-key-umbra-opacity: 0;
+  --md-shadow-key-penumbra-opacity: 0;
+  --md-shadow-ambient-shadow-opacity: 0;
+}
+
+/* JupyterLab 4.0 does not tell the browser that the page is dark. */
+:root[data-shadcn-theme='dark'] {
+  color-scheme: dark;
+
+  --jp-widgets-dropdown-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill='%23a1a1a1' d='M5.2 5.9 9 9.7l3.8-3.8 1.2 1.2-4.9 5-4.9-5z'/%3E%3C/svg%3E");
+}
+
+/* 10. Text and icons that JupyterLab fades or greys too far. */
+.jp-Completer-item:hover,
+.jp-OutputArea-promptOverlay {
+  opacity: 1;
+}
+
+/* Hints in search and filter boxes, and suggested text. Its spacers are also jp-GhostText
+   and must stay hidden. */
+.jp-GhostText:not(.jp-GhostText-lineSpacer, .jp-GhostText-letterSpacer),
+jp-search::part(control)::placeholder {
+  color: var(--jp-ui-font-color2);
+  opacity: 1;
+}
+
+textarea::placeholder {
+  color: var(--jp-ui-font-color2);
+}
+
+.jp-RenderedMermaid-Summary {
+  color: var(--jp-warn-color0);
+}
+
+.jp-OutputArea-promptOverlay path {
+  fill: var(--jp-ui-font-color2);
+}
+
+/* 11. Code fails on JupyterLab's brown for the line the debugger stopped on.
+   The attribute only makes this rule win over JupyterLab's. */
+:root[data-shadcn-theme] .jp-DebuggerEditor-highlight {
+  background-color: var(--jp-warn-color3);
+  outline-color: var(--jp-warn-color1);
+}
+
+/* 12. What is selected, where pale grey alone is hard to spot. */
+.jp-DirListing-item.jp-mod-selected,
+.jp-ModalCommandPalette .lm-CommandPalette-item.lm-mod-active,
+.jp-Completer-item.jp-mod-active {
+  box-shadow: inset 2px 0 0 var(--jp-ui-font-color2);
+}
+
+.jp-Notebook.jp-mod-commandMode
+  .jp-Cell.jp-mod-selected:not(.jp-mod-active)
+  .jp-Collapser {
+  background: var(--jp-ui-font-color2);
+}
+
+.jp-current-match {
+  outline: 1px solid var(--jp-search-selected-match-color);
+}
+
+/* 13. ipywidgets sliders: a white handle on a white page, and no focus ring. */
+.widget-slider .noUi-handle {
+  border-color: var(--jp-focus-outline-color);
+}
+
+button.jupyter-button:enabled:focus-visible,
+.widget-slider .noUi-handle:focus-visible {
+  outline: 2px solid var(--jp-focus-outline-color);
+  outline-offset: 2px;
+}
+
+/* The box around a button cuts off what is more than 2px outside of it. */
+button.jupyter-button:enabled:focus-visible {
+  outline-offset: 0;
+}
+
+/* In Firefox ipywidgets draws the text of a focused list in black. */
+.widget-dropdown > select:focus {
+  color: var(--jp-ui-font-color1);
+  text-shadow: none;
+}
+
+/* A toggle button that is on: its shadow is gone, and the greys are close. */
+button.jupyter-button.mod-active:enabled {
+  box-shadow: inset 0 0 0 1px var(--jp-ui-font-color2);
+}
+
+/* That grey is lost on coloured ones, so they take the colour of their text. */
+button.jupyter-button.mod-active:is(
+    .mod-primary,
+    .mod-success,
+    .mod-info,
+    .mod-warning,
+    .mod-danger
+  ):enabled {
+  box-shadow: inset 0 0 0 1px currentcolor;
+}
+
+/* 14. Coloured text in outputs: the GitHub terminal colours, made for our page.
+   On a background that a program chose itself, JupyterLab's colours stay. */
+.jp-RenderedText pre .ansi-black-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-black);
+}
+
+.jp-RenderedText pre .ansi-red-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-red);
+}
+
+.jp-RenderedText pre .ansi-green-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-green);
+}
+
+.jp-RenderedText pre .ansi-yellow-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-yellow);
+}
+
+.jp-RenderedText pre .ansi-blue-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-blue);
+}
+
+.jp-RenderedText pre .ansi-magenta-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-magenta);
+}
+
+.jp-RenderedText pre .ansi-cyan-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-cyan);
+}
+
+.jp-RenderedText pre .ansi-white-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-white);
+}
+
+.jp-RenderedText pre .ansi-black-intense-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-black-intense);
+}
+
+.jp-RenderedText pre .ansi-red-intense-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-red-intense);
+}
+
+.jp-RenderedText pre .ansi-green-intense-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-green-intense);
+}
+
+.jp-RenderedText
+  pre
+  .ansi-yellow-intense-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-yellow-intense);
+}
+
+.jp-RenderedText pre .ansi-blue-intense-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-blue-intense);
+}
+
+.jp-RenderedText
+  pre
+  .ansi-magenta-intense-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-magenta-intense);
+}
+
+.jp-RenderedText pre .ansi-cyan-intense-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-cyan-intense);
+}
+
+.jp-RenderedText pre .ansi-white-intense-fg:where(:not([style*='background'])) {
+  color: var(--shadcn-ansi-white-intense);
+}
+
+/* Text on a coloured background: black or white, whatever its own colour. */
+.jp-RenderedText pre [class*='-bg'] {
+  color: #0a0a0a !important;
+}
+
+.jp-RenderedText pre :is(.ansi-black-bg, .ansi-black-intense-bg),
+.jp-RenderedText pre :is(.ansi-red-intense-bg, .ansi-green-intense-bg),
+.jp-RenderedText pre :is(.ansi-blue-intense-bg, .ansi-magenta-intense-bg) {
+  color: #fafafa !important;
+}
+
+.jp-RenderedText pre .ansi-default-inverse-bg {
+  color: var(--jp-ui-inverse-font-color0) !important;
+}
+
+/* IPython 9 writes six colours of its tracebacks into the page, IPython 8 ten.
+   The same colours as a background are not meant. */
+.jp-RenderedText
+  pre
+  span:not([class*='-bg'], [style*='background'])[style*='rgb(0,135,0)'] {
+  color: var(--shadcn-ansi-green) !important;
+}
+
+.jp-RenderedText
+  pre
+  span:not([class*='-bg'], [style*='background'])[style*='rgb(175,0,255)'],
+.jp-RenderedText
+  pre
+  span:not([class*='-bg'], [style*='background'])[style*='rgb(175,95,135)'] {
+  color: var(--shadcn-ansi-magenta) !important;
+}
+
+.jp-RenderedText
+  pre
+  span:not([class*='-bg'], [style*='background'])[style*='rgb(175,95,0)'] {
+  color: var(--shadcn-ansi-yellow) !important;
+}
+
+.jp-RenderedText
+  pre
+  span:not([class*='-bg'], [style*='background'])[style*='rgb(215,95,95)'],
+.jp-RenderedText
+  pre
+  span:not([class*='-bg'], [style*='background'])[style*='rgb(175,0,0)'] {
+  color: var(--shadcn-ansi-red) !important;
+}
+
+.jp-RenderedText
+  pre
+  span:not([class*='-bg'], [style*='background'])[style*='rgb(95,135,135)'],
+.jp-RenderedText
+  pre
+  span:not([class*='-bg'], [style*='background'])[style*='rgb(98,98,98)'] {
+  color: var(--jp-ui-font-color2) !important;
+}
+
+.jp-RenderedText
+  pre
+  span:not([class*='-bg'], [style*='background'])[style*='rgb(0,0,255)'],
+.jp-RenderedText
+  pre
+  span:not([class*='-bg'], [style*='background'])[style*='rgb(0,0,135)'] {
+  color: var(--shadcn-ansi-blue) !important;
+}
+
+/* 15. The type letter in the completer: fixed white, for the coloured boxes. */
+.jp-Completer-item .jp-Completer-monogram {
+  color: inherit;
+}
+
+.jp-Completer-type[data-color-index] {
+  background: none;
+}
+
+/* 16. Other extensions. Notebook 7: kernel messages. jupyterlab-diff: accept and
+   reject. jupyter-collaboration: initials, which are dark in light. */
+.jp-NotebookKernelStatus:is(
+  [class*='-error'],
+  [class*='-warn'],
+  [class*='-info']
+),
+.jp-unified-diff-floating-panel
+  :is(.jp-merge-accept-button, .jp-merge-reject-button),
+:root[data-shadcn-theme='light']
+  :is(.jp-MenuBar-anonymousIcon, .jp-UserInfo-Icon, .jp-CollaboratorIcon)[style]
+  > span {
+  color: var(--jp-ui-inverse-font-color1);
+}
+
+/* jupyterlab-git: white text on selected rows, and the count of files. */
+:root[data-shadcn-theme='dark']
+  :is(
+    [data-test-selected='true'],
+    [class*='MuiListItem-root'],
+    [class*='MuiDialog-paper'] li
+  ) {
+  --jp-brand-color1: var(--jp-layout-color4);
+}
+
+#jp-git-sessions .jp-AccordionPanel-toolbar {
+  --jp-ui-inverse-font-color0: var(--jp-ui-font-color0);
+}

@@ -1,0 +1,16 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v4.7.0
+_src_path: https://github.com/jupyterlab/extension-template
+advanced: false
+author_email: erkinqara@proton.me
+author_name: erkin98
+has_ai_rules: false
+has_binder: false
+has_settings: false
+kind: theme
+labextension_name: jupyterlab-shadcn-theme
+project_short_description: shadcn/ui themes for JupyterLab, light and dark
+python_name: jupyterlab_shadcn_theme
+repository: https://github.com/erkin98/jupyterlab-shadcn-theme
+test: false
+
