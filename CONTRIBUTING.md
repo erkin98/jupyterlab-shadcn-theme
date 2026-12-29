@@ -17,7 +17,7 @@ The `jlpm` command is JupyterLab's pinned version of
 # Set up a virtual environment and install package in development mode
 python -m venv .venv
 source .venv/bin/activate
-pip install --editable ".[dev]"
+pip install --editable ".[dev,test]"
 
 # Link your development version of the extension with JupyterLab
 jupyter-builder develop . --overwrite
@@ -44,6 +44,26 @@ By default, the `jlpm build` command generates the source maps for this extensio
 ```bash
 jupyter lab build --minimize=False
 ```
+
+## Where to change what
+
+Try a variable first. A rule is for the rest: JupyterLab has a fixed value there, or the same variable also colours other places.
+
+- A colour, size or font: `style/variables.css`. The first block is light and everything shared, the second only what differs in dark.
+- A place that cannot be read or seen: `style/readable.css`.
+- Something that does not look like shadcn: `style/look.css`.
+- The names of the themes, and what is light or dark: `src/index.ts`.
+
+A button or a selected row can have rules in both rule files, so search both for the class name.
+
+## Before you commit
+
+```bash
+pytest
+jlpm lint:check
+```
+
+The tests read the files, not the page. After a change of the CSS run `jlpm build` and look at both themes.
 
 ## Development uninstall
 

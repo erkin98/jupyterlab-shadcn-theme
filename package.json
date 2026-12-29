@@ -11,7 +11,7 @@
     "bugs": {
         "url": "https://github.com/erkin98/jupyterlab-shadcn-theme/issues"
     },
-    "license": "BSD-3-Clause",
+    "license": "BSD-3-Clause AND MIT",
     "author": {
         "name": "erkin98",
         "email": "erkinqara@proton.me"
