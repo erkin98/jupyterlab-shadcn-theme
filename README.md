@@ -12,7 +12,7 @@ Two themes for JupyterLab in the neutral style of [shadcn/ui](https://ui.shadcn.
 
 - JupyterLab >= 4.0.0
 
-Tried on JupyterLab 4.0, 4.6 and 4.7.
+Tried on the newest release of every version from JupyterLab 4.0 to 4.7.
 
 ## Install
 
@@ -24,7 +24,7 @@ Then pick a theme under **Settings > Theme**. In the extension manager of Jupyte
 
 ## Good to know
 
-- **Following your system's light and dark mode:** choose shadcn Light and shadcn Dark as preferred themes in the theme settings, then turn on Adaptive Theme (JupyterLab 4.1 and newer). While it is on, picking a theme by hand takes two tries: the first one only turns it off.
+- **Following your system's light and dark mode:** choose shadcn Light and shadcn Dark as preferred themes in the theme settings, then turn on Adaptive Theme (JupyterLab 4.1 and newer; before 4.5 JupyterLab changes the theme only when you reload the page). While it is on, picking a theme by hand takes two tries: the first one only turns it off.
 - **Scrollbars** follow the theme after you turn on **Settings > Theme > Theme Scrollbars**.
 - **Fonts:** the themes use your system's fonts. Your own font settings in JupyterLab keep working.
 
@@ -46,7 +46,7 @@ Use `light` for the light theme. The names of all colours are in [`style/variabl
 - Text on a coloured output background can be under 4.5, because a program may choose any pair of colours.
 - Dark text in a picture without a background is hard to read in shadcn Dark.
 - Before JupyterLab 4.3, the page behind the tabs, menus and some corners look like JupyterLab's own.
-- Not tried yet: Firefox, Safari and JupyterLab 4.1 to 4.5.
+- Not tried yet: Firefox and Safari.
 
 ## Uninstall
 
