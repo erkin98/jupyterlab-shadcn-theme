@@ -1,0 +1,123 @@
+name: Release
+
+# A tag like v0.1.0 publishes to PyPI and makes a GitHub release. On main the
+# same build and test run without publishing, so trouble shows before a tag.
+on:
+  push:
+    branches: main
+    tags: 'v*'
+
+concurrency:
+  group: release-${{ github.ref }}
+
+permissions: {}
+
+jobs:
+  # No cache here: other jobs could put something into it.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      sums: ${{ steps.sums.outputs.sums }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag has to be the version in package.json
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install the build tools, only with the right checksums
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r .github/release/requirements.txt
+      - name: Build
+        run: |
+          jlpm install --immutable --check-cache
+          python -m build --no-isolation
+      - name: List what is inside
+        run: |
+          unzip -Z1 dist/*.whl | sort
+          tar tzf dist/*.tar.gz | sort
+          unzip -p dist/*.whl '*/themes/*/index.css' | sha256sum
+      - name: Checksums for the jobs below
+        id: sums
+        run: echo "sums=$(cd dist && sha256sum * | base64 -w0)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - run: python -m pip install "jupyterlab>=4,<5" dist/*.whl
+      - run: |
+          jupyter labextension list 2>&1 | grep -ie "jupyterlab-shadcn-theme.*OK"
+
+  # The only job that PyPI trusts. It installs nothing.
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: release
+      url: https://pypi.org/p/jupyterlab-shadcn-theme
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - &unchanged
+        name: The files have to be the ones that were built
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+        run: |
+          cd dist
+          echo "$SUMS" | base64 -d | tee /dev/stderr | sha256sum --check --strict
+          test "$(ls | wc -l)" = 2
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  github:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - *unchanged
+      - name: Release with the entry from CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME#v}" '/^## /{on=($0==v)} on&&$0!=v' CHANGELOG.md > notes.md
+          grep -q '[a-z]' notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
