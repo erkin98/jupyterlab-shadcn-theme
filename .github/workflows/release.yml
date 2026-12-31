@@ -28,6 +28,13 @@ jobs:
       - name: The tag has to be the version in package.json
         if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"
+      - name: Nothing forged in the lock file, no build result in the repository
+        run: |
+          python3 -I .github/release/check_lock.py yarn.lock
+          test ! -e jupyterlab_shadcn_theme/labextension
+      - name: The uploader is the one whose image is written down below
+        run: |
+          grep -q 'uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 ' .github/workflows/release.yml
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -69,11 +76,28 @@ jobs:
         with:
           name: dist
           path: dist
+      # Before anything is installed. The two numbers change only with src/ or the build tools.
+      - name: No new file, no dependency, no more JavaScript than expected
+        run: |
+          test "$(unzip -Z1 dist/*.whl | wc -l)" = 14
+          test -z "$(unzip -p dist/*.whl '*.dist-info/METADATA' | grep '^Requires-Dist:' | grep -v 'extra ==')"
+          size=$(unzip -p dist/*.whl '*.js' | wc -c)
+          echo "JavaScript: $size bytes"
+          test "$size" -gt 11900 && test "$size" -lt 12050
+      # The action names its image by a tag, which could be moved. This puts the
+      # image with the known content under that tag. Here it only proves that it works.
+      - &uploader
+        name: The uploader's image has the known content
+        run: |
+          image=ghcr.io/pypa/gh-action-pypi-publish
+          digest=sha256:411241df99067c98b6d08fd8e26d14e86740a22460599c2af571e6dc26e27ffc
+          docker pull --quiet "$image@$digest"
+          docker tag "$image@$digest" "$image:7245906fb61fa33a13554f9d5fb856fe61758086"
       - run: python -m pip install "jupyterlab>=4,<5" dist/*.whl
       - run: |
           jupyter labextension list 2>&1 | grep -ie "jupyterlab-shadcn-theme.*OK"
 
-  # The only job that PyPI trusts. It installs nothing.
+  # The only job that PyPI trusts. It runs the uploader and nothing else.
   publish:
     if: github.ref_type == 'tag'
     needs: [build, test]
@@ -97,6 +121,7 @@ jobs:
           cd dist
           echo "$SUMS" | base64 -d | tee /dev/stderr | sha256sum --check --strict
           test "$(ls | wc -l)" = 2
+      - *uploader
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
   github:
